@@ -2,11 +2,11 @@
 from datetime import date
 from typing import Annotated
 from fastapi import APIRouter, Depends, Query, Response, status
-from app.api.dependencies import UsuarioAtual, obter_tarefa_servico
+from app.api.dependencies import UsuarioAtual, obter_analytics_servico, obter_tarefa_servico
 from app.models.enums import CampoOrdenacao, Ordem, PrioridadeTarefa, StatusTarefa
 from app.repositories import FiltroDeTarefas
-from app.schemas import ResumoOut, TarefaCreate, TarefaOut, TarefaUpdate
-from app.services import AlteracoesDaTarefa, TarefaServico
+from app.schemas import AnalyticsOut, ResumoOut, TarefaCreate, TarefaOut, TarefaUpdate
+from app.services import AlteracoesDaTarefa, AnalyticsServico, TarefaServico
 router = APIRouter(
     prefix="/tasks",
     tags=["Tarefas"],
@@ -27,6 +27,7 @@ def _montar_alteracoes(dados: TarefaUpdate) -> AlteracoesDaTarefa:
     summary="Criar tarefa",
 )
 def criar_task(dados: TarefaCreate, usuario: UsuarioAtual, servico: Servico) -> TarefaOut:
+    """Cria uma tarefa para o usuário logado. Nasce sempre pendente."""
     return servico.criar(
         usuario_id=usuario.id,
         titulo=dados.titulo,
@@ -38,6 +39,8 @@ def criar_task(dados: TarefaCreate, usuario: UsuarioAtual, servico: Servico) -> 
     response_model=list[TarefaOut],
     summary="Listar as tarefas do usuário logado",
 )
+
+
 def listar_tasks(
     usuario: UsuarioAtual,
     servico: Servico,
@@ -83,6 +86,20 @@ def resumo_tasks(usuario: UsuarioAtual, servico: Servico) -> ResumoOut:
     """Total, pendentes, concluidas e atrasadas - os números da página Painel."""
     return servico.resumo(usuario.id)
 @router.get(
+    "/analytics",
+    response_model=AnalyticsOut,
+    summary="Análises para a página Analytics (calculados com pandas)",
+)
+def analytics_tasks(
+    usuario: UsuarioAtual,
+    servico: Annotated[AnalyticsServico, Depends(obter_analytics_servico)],
+    dias: Annotated[
+        int, Query(ge=1, le=90, description="Tamanho da janela de 'concluidas por dia'")
+    ] = 7,
+) -> AnalyticsOut: 
+    """Taxa e conclusão, concluidas por dia e pendentes por prioridade."""
+    return servico.calcular(usuario.id, dias=dias)
+@router.get(
     "/{tarefa_id}",
     response_model=TarefaOut,
     summary="Consultar uma tarefa",
@@ -108,8 +125,7 @@ def atualizar_task(
     summary="Remover tarefa",
     responses=_RESPOSTAS_DE_UMA_TAREFA,
 )
-def remover_task(
-    tarefa_id: int, usuario: UsuarioAtual, servico: Servico) -> Response:
+def remover_task(tarefa_id: int, usuario: UsuarioAtual, servico: Servico) -> Response:
     """Remove uma tarefa definitivamente."""
     servico.remover(tarefa_id, usuario.id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -2,8 +2,6 @@
 # instalacão nova pode trazer uma versão maior de alguma biblioteca e quebrar o
 # projeto numa maquina e nao na outra.
  
- 
- 
 fastapi==0.141.1
 uvicorn[standard]==0.52.4
 sqlalchemy==2.0.52
@@ -12,10 +10,8 @@ pydantic[email]==2.13.5
 python-dotenv==1.2.3
 bcrypt==5.0.0      # hash de senha
 PyJWT==2.15.1      # tokens de autenticação
+pandas==3.0.6      # análise de dados da página Analytics (instala o numpy junto)
  
 # Somente  para desenvolvimento e testes
 pytest==9.1.1
 httpx==0.28.1
- 
- 
- 
