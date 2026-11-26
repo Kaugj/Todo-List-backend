@@ -88,7 +88,7 @@ def resumo_tasks(usuario: UsuarioAtual, servico: Servico) -> ResumoOut:
 @router.get(
     "/analytics",
     response_model=AnalyticsOut,
-    summary="Análises para a página Analytics (calculados com pandas)",
+    summary="Análises para a página Analytics (calculadas com pandas)",
 )
 def analytics_tasks(
     usuario: UsuarioAtual,
@@ -96,8 +96,13 @@ def analytics_tasks(
     dias: Annotated[
         int, Query(ge=1, le=90, description="Tamanho da janela de 'concluidas por dia'")
     ] = 7,
-) -> AnalyticsOut: 
-    """Taxa e conclusão, concluidas por dia e pendentes por prioridade."""
+) -> AnalyticsOut:
+    """Taxa de conclusão, concluídas por dia, pendentes por prioridade, tempo
+    médio para concluir, conclusões por dia da semana e percentual no prazo.
+
+    Os quatro primeiros números são os mesmos que a página Analytics do
+    front-end calcula hoje no navegador.
+    """
     return servico.calcular(usuario.id, dias=dias)
 @router.get(
     "/{tarefa_id}",

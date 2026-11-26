@@ -1,5 +1,6 @@
 """Contrato JSON da página Analytics.
 
+
 Os campos têm o mesmo e o mesmo formato que a `AnalyticsPage` do
 front-end já calcula hoje - na integração, ela só troca a fonte dos dados.
 """
@@ -28,3 +29,13 @@ class AnalyticsOut(EsquemaDeSaida):
     concluidas_na_janela: int =  Field(description="Soma de `concluidasPorDia`")
     concluidas_por_dia: list[ConcluidasNoDia]
     pendentes_por_prioridade: dict[PrioridadeTarefa, int]
+    tempo_medio_conclusao_dias: float | None = Field(
+        description="Média de dias entre criar e concluir; `null` se nada foi concluido"
+    )
+    concluidas_por_dia_da_semana: dict[str, int] = Field(
+        description="Conclusão do todo o histórico por dia da semana, de `seg` a `dom`"
+    )
+    percentual_no_prazo: int | None = Field(
+        description="Das concluidas que tinham prazo, % concluidas até o prazo; "
+        "`null` se nenhuma tinha prazo"
+    )
