@@ -12,6 +12,7 @@ from app.core.exceptions import (
     AcessoNaoAutorizado,
     EmailJaCadastrado,
     ErroDeDominio,
+    FalhaNoEnvioDeEmail,
     NaoAutenticado,
     RecursoNaoEncontrado,
     RegraDeNegocioViolada,
@@ -23,6 +24,7 @@ STATUS_POR_ERRO: tuple[tuple[type[ErroDeDominio], int], ...] = (
     (NaoAutenticado, 401),
     (AcessoNaoAutorizado, 403),
     (RegraDeNegocioViolada, 422),
+    (FalhaNoEnvioDeEmail, 503),
     (ErroDeDominio, 400),
 )
 @asynccontextmanager
